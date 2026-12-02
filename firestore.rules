@@ -1,0 +1,406 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'irfan.nurkholism@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptString(mapData, key, maxLen) {
+      return !(key in mapData) || (mapData[key] is string && mapData[key].size() <= maxLen);
+    }
+
+    // 3. Validation Blueprints
+    function isValidHasilUjian(data) {
+      return data.keys().hasAll([
+        'id',
+        'studentId',
+        'namaSiswa',
+        'kelas',
+        'noAbsen',
+        'mataPelajaran',
+        'waktuMulai',
+        'waktuSelesai',
+        'durasiDetik',
+        'skorAkhir',
+        'totalPoinDiperoleh',
+        'totalPoinMaksimal',
+        'kktp',
+        'tuntas',
+        'perluTinjauanGuru',
+        'sudahDitinjauGuru',
+        'attemptNumber',
+        'jumlahPelanggaran',
+        'riwayatPelanggaran',
+        'catatanPelanggaran',
+        'autoSubmitPelanggaran',
+        'detailJawaban',
+        'analisisTP',
+        'tpTercapai',
+        'tpBelumTercapai',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'studentId',
+        'namaSiswa',
+        'kelas',
+        'noAbsen',
+        'mataPelajaran',
+        'waktuMulai',
+        'waktuSelesai',
+        'durasiDetik',
+        'skorAkhir',
+        'totalPoinDiperoleh',
+        'totalPoinMaksimal',
+        'kktp',
+        'tuntas',
+        'perluTinjauanGuru',
+        'sudahDitinjauGuru',
+        'attemptNumber',
+        'jumlahPelanggaran',
+        'riwayatPelanggaran',
+        'catatanPelanggaran',
+        'autoSubmitPelanggaran',
+        'detailJawaban',
+        'analisisTP',
+        'tpTercapai',
+        'tpBelumTercapai',
+        'examToken',
+        'sheetsSyncStatus',
+        'sheetsSyncMessage',
+        'sheetsSyncedAt',
+        'reviewerRole',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+      data.namaSiswa is string && data.namaSiswa.size() >= 1 && data.namaSiswa.size() <= 120 &&
+      data.kelas is string && data.kelas.size() >= 1 && data.kelas.size() <= 40 &&
+      data.noAbsen is int && data.noAbsen >= 1 && data.noAbsen <= 999 &&
+      data.mataPelajaran is string && data.mataPelajaran.size() >= 1 && data.mataPelajaran.size() <= 120 &&
+      data.waktuMulai is string && data.waktuMulai.size() >= 8 && data.waktuMulai.size() <= 40 &&
+      data.waktuSelesai is string && data.waktuSelesai.size() >= 8 && data.waktuSelesai.size() <= 40 &&
+      data.durasiDetik is number && data.durasiDetik >= 0 && data.durasiDetik <= 86400 &&
+      data.skorAkhir is number && data.skorAkhir >= 0 && data.skorAkhir <= 100 &&
+      data.totalPoinDiperoleh is number && data.totalPoinDiperoleh >= 0 && data.totalPoinDiperoleh <= 10000 &&
+      data.totalPoinMaksimal is number && data.totalPoinMaksimal >= 0 && data.totalPoinMaksimal <= 10000 &&
+      data.kktp is number && data.kktp >= 0 && data.kktp <= 100 &&
+      data.tuntas is bool &&
+      data.perluTinjauanGuru is bool &&
+      data.sudahDitinjauGuru is bool &&
+      data.attemptNumber is int && data.attemptNumber >= 1 && data.attemptNumber <= 20 &&
+      data.jumlahPelanggaran is int && data.jumlahPelanggaran >= 0 && data.jumlahPelanggaran <= 50 &&
+      data.riwayatPelanggaran is list && data.riwayatPelanggaran.size() <= 50 &&
+      (data.riwayatPelanggaran.size() == 0 || data.riwayatPelanggaran[0] is map) &&
+      data.catatanPelanggaran is string && data.catatanPelanggaran.size() <= 2000 &&
+      data.autoSubmitPelanggaran is bool &&
+      data.detailJawaban is list && data.detailJawaban.size() <= 150 &&
+      (data.detailJawaban.size() == 0 || data.detailJawaban[0] is map) &&
+      data.analisisTP is list && data.analisisTP.size() <= 60 &&
+      (data.analisisTP.size() == 0 || data.analisisTP[0] is map) &&
+      data.tpTercapai is list && data.tpTercapai.size() <= 60 &&
+      (data.tpTercapai.size() == 0 || data.tpTercapai[0] is string) &&
+      data.tpBelumTercapai is list && data.tpBelumTercapai.size() <= 60 &&
+      (data.tpBelumTercapai.size() == 0 || data.tpBelumTercapai[0] is string) &&
+      (!('examToken' in data) || (data.examToken is string && data.examToken.size() >= 2 && data.examToken.size() <= 32)) &&
+      (!('sheetsSyncStatus' in data) || (data.sheetsSyncStatus is string && data.sheetsSyncStatus.size() <= 20 && data.sheetsSyncStatus in ['pending', 'sent', 'failed'])) &&
+      isOptString(data, 'sheetsSyncMessage', 500) &&
+      isOptString(data, 'sheetsSyncedAt', 40) &&
+      (!('reviewerRole' in data) || (data.reviewerRole is string && data.reviewerRole.size() <= 16 && data.reviewerRole in ['guru', 'admin'])) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSettingsPayload(p) {
+      return p is map &&
+        !('passwordAdmin' in p) &&
+        !('passwordGuru' in p) &&
+        p.keys().hasOnly([
+          'judulAplikasi',
+          'ukuranFontJudul',
+          'namaSekolah',
+          'tahunAjaran',
+          'logoUrl',
+          'tampilkanNilaiKeSiswa',
+          'googleSheetsWebhookUrl',
+          'googleSheetsAutoSend',
+          'subjudulLogin',
+          'deskripsiLogin',
+          'judulKartuLogin',
+          'subjudulKartuLogin',
+          'teksFooterLogin',
+          'labelPortalSiswa',
+          'deskripsiPortalSiswa',
+          'judulDaftarUjian',
+          'judulRiwayatHasil',
+          'labelLatihanMandiri',
+          'judulLatihanMandiri',
+          'deskripsiLatihanMandiri',
+          'labelLaporanHasil',
+          'deskripsiPanelAdmin',
+          'passwordAdminHash',
+          'passwordGuruHash'
+        ]) &&
+        p.judulAplikasi is string && p.judulAplikasi.size() >= 1 && p.judulAplikasi.size() <= 200 &&
+        (!('ukuranFontJudul' in p) || (p.ukuranFontJudul is number && p.ukuranFontJudul >= 16 && p.ukuranFontJudul <= 64)) &&
+        p.namaSekolah is string && p.namaSekolah.size() >= 1 && p.namaSekolah.size() <= 200 &&
+        p.tahunAjaran is string && p.tahunAjaran.size() >= 1 && p.tahunAjaran.size() <= 120 &&
+        p.logoUrl is string && p.logoUrl.size() <= 450000 &&
+        p.tampilkanNilaiKeSiswa is bool &&
+        (!('googleSheetsAutoSend' in p) || p.googleSheetsAutoSend is bool) &&
+        isOptString(p, 'googleSheetsWebhookUrl', 500) &&
+        isOptString(p, 'subjudulLogin', 200) &&
+        isOptString(p, 'deskripsiLogin', 600) &&
+        isOptString(p, 'judulKartuLogin', 200) &&
+        isOptString(p, 'subjudulKartuLogin', 300) &&
+        isOptString(p, 'teksFooterLogin', 250) &&
+        isOptString(p, 'labelPortalSiswa', 160) &&
+        isOptString(p, 'deskripsiPortalSiswa', 600) &&
+        isOptString(p, 'judulDaftarUjian', 200) &&
+        isOptString(p, 'judulRiwayatHasil', 200) &&
+        isOptString(p, 'labelLatihanMandiri', 160) &&
+        isOptString(p, 'judulLatihanMandiri', 200) &&
+        isOptString(p, 'deskripsiLatihanMandiri', 600) &&
+        isOptString(p, 'labelLaporanHasil', 160) &&
+        isOptString(p, 'deskripsiPanelAdmin', 600) &&
+        isOptString(p, 'passwordAdminHash', 128) &&
+        isOptString(p, 'passwordGuruHash', 128);
+    }
+
+    function isValidCbtConfig(data, configId) {
+      return data.keys().hasAll(['docType', 'payload', 'version', 'updatedByRole', 'updatedAt']) &&
+        data.keys().hasOnly(['docType', 'payload', 'version', 'updatedByRole', 'updatedAt']) &&
+        data.docType is string && data.docType == configId &&
+        data.docType in ['settings', 'subjects', 'students'] &&
+        data.version is int && data.version >= 1 && data.version <= 1000000 &&
+        data.updatedByRole is string && data.updatedByRole.size() <= 16 &&
+        data.updatedByRole in ['admin', 'guru', 'system'] &&
+        data.updatedAt is timestamp &&
+        data.payload is map && (
+          (configId == 'settings' && isValidSettingsPayload(data.payload)) ||
+          (configId == 'subjects' && data.payload.keys().hasOnly(['items']) && data.payload.items is list && data.payload.items.size() <= 100 && (data.payload.items.size() == 0 || data.payload.items[0] is map)) ||
+          (configId == 'students' && data.payload.keys().hasOnly(['items']) && data.payload.items is list && data.payload.items.size() <= 1000 && (data.payload.items.size() == 0 || data.payload.items[0] is map))
+        );
+    }
+
+    function isValidBankSoal(data) {
+      return data.keys().hasAll(['id', 'mataPelajaran', 'kelas', 'ujian', 'latihan', 'updatedByRole', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'mataPelajaran', 'kelas', 'ujian', 'latihan', 'updatedByRole', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.mataPelajaran is string && data.mataPelajaran.size() >= 1 && data.mataPelajaran.size() <= 120 &&
+        data.kelas is string && data.kelas.size() >= 1 && data.kelas.size() <= 40 &&
+        data.ujian is list && data.ujian.size() <= 150 &&
+        (data.ujian.size() == 0 || data.ujian[0] is map) &&
+        data.latihan is list && data.latihan.size() <= 150 &&
+        (data.latihan.size() == 0 || data.latihan[0] is map) &&
+        data.updatedByRole is string && data.updatedByRole.size() <= 16 &&
+        data.updatedByRole in ['admin', 'guru', 'system'] &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        isValidId(data.uid) && data.uid == uid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.role is string && data.role.size() <= 16 && data.role in ['admin', 'guru'] &&
+        data.createdAt is timestamp;
+    }
+
+    // 4. Collection: hasil_ujian (Real-time Student Submissions & Teacher Essay Review)
+    match /hasil_ujian/{submissionId} {
+      allow get: if isValidId(submissionId) && (
+        isAdmin() ||
+        (resource.data.id == submissionId && resource.data.studentId is string && resource.data.studentId.size() > 0)
+      );
+
+      allow list: if isAdmin() || (
+        resource.data.studentId is string &&
+        resource.data.mataPelajaran is string
+      );
+
+      allow create: if isValidId(submissionId) &&
+        isValidHasilUjian(incoming()) &&
+        incoming().id == submissionId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            incoming().sudahDitinjauGuru == false &&
+            'examToken' in incoming() &&
+            incoming().examToken is string &&
+            incoming().examToken.size() >= 2 &&
+            incoming().examToken.size() <= 32
+          )
+        );
+
+      allow update: if isValidId(submissionId) &&
+        isValidHasilUjian(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().studentId == existing().studentId &&
+        incoming().namaSiswa == existing().namaSiswa &&
+        incoming().kelas == existing().kelas &&
+        incoming().mataPelajaran == existing().mataPelajaran &&
+        incoming().waktuMulai == existing().waktuMulai &&
+        incoming().waktuSelesai == existing().waktuSelesai &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          // Action 1: Update status sinkronisasi Google Sheets Webhook
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'sheetsSyncStatus',
+            'sheetsSyncMessage',
+            'sheetsSyncedAt',
+            'updatedAt'
+          ]) ||
+          // Action 2: Koreksi & Pengesahan Nilai Uraian oleh Guru/Admin
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'detailJawaban',
+              'analisisTP',
+              'tpTercapai',
+              'tpBelumTercapai',
+              'skorAkhir',
+              'totalPoinDiperoleh',
+              'totalPoinMaksimal',
+              'tuntas',
+              'perluTinjauanGuru',
+              'sudahDitinjauGuru',
+              'reviewerRole',
+              'updatedAt'
+            ]) &&
+            'reviewerRole' in incoming() &&
+            incoming().reviewerRole in ['guru', 'admin']
+          )
+        );
+
+      allow delete: if isValidId(submissionId) && isAdmin();
+    }
+
+    // 5. Collection: cbt_config (Settings, Subjects/Tokens, Students)
+    match /cbt_config/{configId} {
+      allow get: if isValidId(configId) && configId in ['settings', 'subjects', 'students'];
+
+      allow list: if isAdmin() || (
+        resource.data.docType is string &&
+        resource.data.docType in ['settings', 'subjects', 'students']
+      );
+
+      allow create: if isValidId(configId) &&
+        configId in ['settings', 'subjects', 'students'] &&
+        isValidCbtConfig(incoming(), configId) &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          incoming().updatedByRole in ['admin', 'guru', 'system']
+        );
+
+      allow update: if isValidId(configId) &&
+        configId in ['settings', 'subjects', 'students'] &&
+        isValidCbtConfig(incoming(), configId) &&
+        incoming().docType == existing().docType &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            incoming().updatedByRole in ['admin', 'guru'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'payload',
+              'version',
+              'updatedByRole',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    // 6. Collection: cbt_bank_soal (Bank Soal Ujian & Latihan Per Mapel)
+    match /cbt_bank_soal/{bankId} {
+      allow get: if isValidId(bankId) && (
+        isAdmin() ||
+        (resource.data.mataPelajaran is string && resource.data.mataPelajaran.size() > 0)
+      );
+
+      allow list: if isAdmin() || (
+        resource.data.mataPelajaran is string &&
+        resource.data.kelas is string
+      );
+
+      allow create: if isValidId(bankId) &&
+        isValidBankSoal(incoming()) &&
+        incoming().id == bankId &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          incoming().updatedByRole in ['admin', 'guru', 'system']
+        );
+
+      allow update: if isValidId(bankId) &&
+        isValidBankSoal(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            incoming().updatedByRole in ['admin', 'guru'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'mataPelajaran',
+              'kelas',
+              'ujian',
+              'latihan',
+              'updatedByRole',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(bankId) && isAdmin();
+    }
+
+    // 7. Collection: admins (RBAC Verified Google Accounts)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming(), uid) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming(), uid) && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // 8. Collection: test (Connection Probe Only)
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}

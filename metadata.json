@@ -1,0 +1,6 @@
+{
+  "name": "Asesmen Sumatif Akhir Semester 1",
+  "description": "Aplikasi web Computer-Based Test (CBT) interaktif berdesain Liquid Glass Emerald Green dengan manajemen token ujian, dukungan 4 tipe soal, AI Auto-Grading untuk soal uraian berbasis rubrik, analisis Tujuan Pembelajaran (TP), dan panel pengaturan admin lengkap.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

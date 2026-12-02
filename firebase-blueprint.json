@@ -1,0 +1,280 @@
+{
+  "entities": {
+    "HasilUjian": {
+      "title": "Hasil Ujian Siswa",
+      "description": "Dokumen hasil pengerjaan ujian CBT siswa termasuk jawaban uraian, analisis TP, catatan pelanggaran, dan status koreksi guru.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "namaSiswa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "noAbsen": {
+          "type": "integer"
+        },
+        "mataPelajaran": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "waktuMulai": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40
+        },
+        "waktuSelesai": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40
+        },
+        "durasiDetik": {
+          "type": "number"
+        },
+        "skorAkhir": {
+          "type": "number"
+        },
+        "totalPoinDiperoleh": {
+          "type": "number"
+        },
+        "totalPoinMaksimal": {
+          "type": "number"
+        },
+        "kktp": {
+          "type": "number"
+        },
+        "tuntas": {
+          "type": "boolean"
+        },
+        "perluTinjauanGuru": {
+          "type": "boolean"
+        },
+        "sudahDitinjauGuru": {
+          "type": "boolean"
+        },
+        "attemptNumber": {
+          "type": "integer"
+        },
+        "jumlahPelanggaran": {
+          "type": "integer"
+        },
+        "riwayatPelanggaran": {
+          "type": "array"
+        },
+        "catatanPelanggaran": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "autoSubmitPelanggaran": {
+          "type": "boolean"
+        },
+        "detailJawaban": {
+          "type": "array"
+        },
+        "analisisTP": {
+          "type": "array"
+        },
+        "tpTercapai": {
+          "type": "array"
+        },
+        "tpBelumTercapai": {
+          "type": "array"
+        },
+        "examToken": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "sheetsSyncStatus": {
+          "type": "string",
+          "enum": ["pending", "sent", "failed"]
+        },
+        "sheetsSyncMessage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sheetsSyncedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "reviewerRole": {
+          "type": "string",
+          "enum": ["guru", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "namaSiswa",
+        "kelas",
+        "noAbsen",
+        "mataPelajaran",
+        "waktuMulai",
+        "waktuSelesai",
+        "durasiDetik",
+        "skorAkhir",
+        "totalPoinDiperoleh",
+        "totalPoinMaksimal",
+        "kktp",
+        "tuntas",
+        "perluTinjauanGuru",
+        "sudahDitinjauGuru",
+        "attemptNumber",
+        "jumlahPelanggaran",
+        "riwayatPelanggaran",
+        "catatanPelanggaran",
+        "autoSubmitPelanggaran",
+        "detailJawaban",
+        "analisisTP",
+        "tpTercapai",
+        "tpBelumTercapai",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CbtConfig": {
+      "title": "Konfigurasi Aplikasi CBT",
+      "description": "Dokumen konfigurasi tersinkronisasi (settings tanpa password plaintext, daftar mata pelajaran & token, daftar siswa).",
+      "type": "object",
+      "properties": {
+        "docType": {
+          "type": "string",
+          "enum": ["settings", "subjects", "students"]
+        },
+        "payload": {
+          "type": "object"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "updatedByRole": {
+          "type": "string",
+          "enum": ["admin", "guru", "system"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["docType", "payload", "version", "updatedByRole", "updatedAt"]
+    },
+    "BankSoal": {
+      "title": "Bank Soal Per Mata Pelajaran",
+      "description": "Kumpulan butir soal ujian dan latihan mandiri per mata pelajaran dan kelas.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mataPelajaran": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "ujian": {
+          "type": "array"
+        },
+        "latihan": {
+          "type": "array"
+        },
+        "updatedByRole": {
+          "type": "string",
+          "enum": ["admin", "guru", "system"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "mataPelajaran", "kelas", "ujian", "latihan", "updatedByRole", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "Administrator CBT Terverifikasi",
+      "description": "Daftar UID akun Google yang memiliki hak administrator penuh pada Firestore CBT.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "guru"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "ConnectionTest": {
+      "title": "Uji Koneksi Firestore",
+      "description": "Dokumen probe read-only untuk memverifikasi konektivitas klien Firestore saat aplikasi dimuat.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/hasil_ujian/{submissionId}": {
+      "schema": { "$ref": "#/entities/HasilUjian" },
+      "description": "Menyimpan hasil ujian siswa secara real-time beserta detail jawaban uraian, analisis TP, dan catatan pelanggaran."
+    },
+    "/cbt_config/{configId}": {
+      "schema": { "$ref": "#/entities/CbtConfig" },
+      "description": "Menyimpan konfigurasi aplikasi (settings, subjects/token, dan daftar siswa) yang disinkronkan lintas perangkat."
+    },
+    "/cbt_bank_soal/{bankId}": {
+      "schema": { "$ref": "#/entities/BankSoal" },
+      "description": "Menyimpan bank soal ujian dan latihan mandiri dikelompokkan per mata pelajaran dan kelas."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Daftar akun administrator/guru terverifikasi berbasis Firebase Auth UID."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionTest" },
+      "description": "Path khusus uji konektivitas klien Firestore (hanya dokumen 'connection')."
+    }
+  }
+}

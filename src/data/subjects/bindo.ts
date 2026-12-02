@@ -1,0 +1,813 @@
+import { Question, TipeSoal } from "../../types/cbt";
+
+const MAPEL = "Bahasa Indonesia";
+const TP1 = "Mengidentifikasi informasi dan ide pokok dari berbagai teks.";
+const TP2 = "Menafsirkan makna kosakata dan informasi dalam berbagai teks.";
+const TP3 = "Menyimpulkan isi teks secara lisan dan tulis.";
+const TP4 = "Menyampaikan gagasan secara lisan dengan bahasa yang santun.";
+
+export const BINDO_EXAM_QUESTIONS: Question[] = [
+  // 10 Pilihan Ganda (Skor 1)
+  {
+    id: "bind-q-1",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Saat berkunjung ke perpustakaan sekolah, Lani ingin mencari buku nonfiksi untuk menambah pengetahuan tentang hobinya berkebun. Judul buku di bawah ini yang termasuk buku nonfiksi adalah ....",
+    opsiJawaban: [
+      "Petualangan Kelinci di Hutan Ajaib",
+      "Legenda Danau Toba",
+      "Cara Mudah Merawat Tanaman Hias",
+      "Kisah Sepatu Merah yang Bisa Menari",
+    ],
+    kunciJawaban: "Cara Mudah Merawat Tanaman Hias",
+    rubrik: "Kunci: C (Cara Mudah Merawat Tanaman Hias). Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-2",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      'Perhatikan kutipan daftar isi buku "Kreasi Origami untuk Anak" berikut! Bab I Mengenal Kertas Lipat dimulai pada halaman 1, Bab II Origami Hewan dimulai pada halaman 8, dan Bab III Origami Bunga dimulai pada halaman 20. Jumlah halaman yang membahas materi Bab II Origami Hewan sebelum masuk ke Bab III adalah ....',
+    opsiJawaban: ["8 halaman", "12 halaman", "15 halaman", "20 halaman"],
+    kunciJawaban: "12 halaman",
+    rubrik: "Kunci: B (20 - 8 = 12 halaman). Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-3",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Bacalah paragraf berikut!\nRaka dan Dodi bersahabat dekat meskipun memiliki karakter yang berbeda. Raka dikenal sebagai anak yang lincah, gemar berbicara di depan umum, dan memiliki hobi bermain sepak bola. Sebaliknya, Dodi adalah anak yang pendiam, teliti, dan lebih suka menghabiskan waktu luangnya dengan melukis pemandangan.\nIde pokok dari paragraf tersebut adalah ....",
+    opsiJawaban: [
+      "Perbedaan sifat dan kegemaran antara Raka dan Dodi",
+      "Cara bermain sepak bola yang baik bersama sahabat",
+      "Teknik melukis pemandangan alam yang indah",
+      "Persamaan hobi olahraga yang dimiliki Raka dan Dodi",
+    ],
+    kunciJawaban: "Perbedaan sifat dan kegemaran antara Raka dan Dodi",
+    rubrik: "Kunci: A. Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-4",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      'Meskipun sering memenangkan lomba bercerita tingkat kota, Sinta tidak pernah menjadi anak yang "angkuh" kepada teman-temannya. Antonim atau lawan kata dari kata "angkuh" pada kalimat tersebut adalah ....',
+    opsiJawaban: ["Sombong", "Congkak", "Pemarah", "Rendah hati"],
+    kunciJawaban: "Rendah hati",
+    rubrik: "Kunci: D (Rendah hati). Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-5",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      'Perhatikan kalimat berikut!\n"Sejak kecil, Bima rajin mengunjungi perpustakaan karena ia sadar bahwa buku adalah jendela dunia yang membuka wawasannya."\nGaya bahasa atau majas yang digunakan pada ungkapan "buku adalah jendela dunia" adalah majas ....',
+    opsiJawaban: ["Personifikasi", "Metafora", "Hiperbola", "Litotes"],
+    kunciJawaban: "Metafora",
+    rubrik: "Kunci: B (Metafora). Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-6",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Dinda memiliki hobi memasak. Dalam buku resep tertulis bahwa untuk membuat 1 loyang puding cokelat dibutuhkan 3 sendok makan gula pasir dan 400 mililiter susu cair. Jika Dinda ingin membuat 2 loyang puding cokelat untuk acara keluarga, maka takaran gula pasir yang diperlukan adalah ....",
+    opsiJawaban: [
+      "3 sendok makan",
+      "5 sendok makan",
+      "6 sendok makan",
+      "8 sendok makan",
+    ],
+    kunciJawaban: "6 sendok makan",
+    rubrik: "Kunci: C (6 sendok makan). Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-7",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Saat berlatih bulu tangkis di halaman, kok yang dipukul Toni tidak sengaja memecahkan pot bunga milik Ibu. Toni merasa takut, namun ia segera menemui Ibu untuk mengakui kesalahannya dan membersihkan pecahan pot tersebut. Ibu memaafkan Toni dan memuji keberaniannya berkata jujur. Simpulan amanat dari penggalan cerita tersebut adalah ....",
+    opsiJawaban: [
+      "Kita sebaiknya berlatih bulu tangkis di dalam ruang tamu",
+      "Berani mengakui kesalahan dengan jujur adalah perbuatan terpuji",
+      "Menyembunyikan kesalahan akan membuat hati menjadi tenang",
+      "Memecahkan barang di rumah tidak perlu meminta maaf",
+    ],
+    kunciJawaban: "Berani mengakui kesalahan dengan jujur adalah perbuatan terpuji",
+    rubrik: "Kunci: B. Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-8",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Kalimat langsung merupakan kalimat yang menirukan ucapan tokoh secara persis menggunakan tanda petik dua. Penulisan kalimat langsung di bawah ini yang paling tepat sesuai kaidah tanda baca adalah ....",
+    opsiJawaban: [
+      'Ibu berkata, "Rapikan kembali bukumu setelah selesai dibaca!"',
+      'Ibu berkata bahwa "Rapikan kembali bukumu setelah selesai dibaca."',
+      '"Ibu berkata, rapikan kembali bukumu" setelah selesai dibaca!',
+      "Ibu berkata: Rapikan kembali bukumu setelah selesai dibaca!",
+    ],
+    kunciJawaban: 'Ibu berkata, "Rapikan kembali bukumu setelah selesai dibaca!"',
+    rubrik: "Kunci: A. Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-9",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Edo menunjukkan tempat pensil dari stik es krim buatannya kepada Bayu, namun ada bagian lem yang masih tampak belepotan. Kalimat tanggapan dan saran paling santun yang sebaiknya disampaikan Bayu secara lisan adalah ....",
+    opsiJawaban: [
+      '"Karyamu jelek sekali karena lemnya berantakan di mana-mana."',
+      '"Sebaiknya tempat pensil ini dibuang saja lalu buat lagi dari awal."',
+      '"Perpaduan warna tempat pensilmu bagus sekali, Edo. Akan lebih rapi lagi jika sisa lem di bagian tepi dibersihkan."',
+      '"Aku pasti bisa membuat tempat pensil yang jauh lebih bagus daripada buatanmu."',
+    ],
+    kunciJawaban:
+      '"Perpaduan warna tempat pensilmu bagus sekali, Edo. Akan lebih rapi lagi jika sisa lem di bagian tepi dibersihkan."',
+    rubrik: "Kunci: C. Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "bind-q-10",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Dalam diskusi menentukan buku cerita yang akan diringkas oleh kelompok, Putri mengusulkan buku cerita rakyat, sedangkan Nisa lebih menyukai buku ensiklopedia sains karena datanya nyata. Cara terbaik yang harus dilakukan Nisa untuk menyampaikan gagasannya secara santun adalah ....",
+    opsiJawaban: [
+      "Memotong pembicaraan Putri dengan suara keras agar usulannya didengar",
+      "Mendiamkan Putri dan mengerjakan tugas ringkasan sendirian",
+      "Menertawakan usulan Putri di depan anggota kelompok lainnya",
+      "Mendengarkan usulan Putri hingga selesai, lalu meminta izin menyampaikan alasan memilih buku sains dengan bahasa yang sopan",
+    ],
+    kunciJawaban:
+      "Mendengarkan usulan Putri hingga selesai, lalu meminta izin menyampaikan alasan memilih buku sains dengan bahasa yang sopan",
+    rubrik: "Kunci: D. Skor Maksimal: 1",
+    bobotSkor: 1,
+  },
+
+  // 10 Pilihan Ganda Kompleks (Skor 2)
+  {
+    id: "bind-q-11",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Sampul depan (cover) merupakan bagian terluar buku yang pertama kali dilihat pembaca. Pilih 2 (dua) unsur yang lazim dicantumkan pada sampul depan sebuah buku:",
+    opsiJawaban: [
+      "Judul buku yang mencerminkan isi bacaan",
+      "Nama penulis dan gambar ilustrasi sampul",
+      "Daftar pustaka seluruh referensi di halaman paling belakang",
+      "Indeks daftar istilah urut abjad beserta nomor halamannya",
+    ],
+    kunciJawaban: [
+      "Judul buku yang mencerminkan isi bacaan",
+      "Nama penulis dan gambar ilustrasi sampul",
+    ],
+    rubrik: "Kunci: A dan B. Skor: 2 jika benar semua, 1 jika benar satu.",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-12",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Pojok baca kelas V memiliki koleksi 50 buku yang terdiri atas 22 buku dongeng nusantara, 13 novel anak, dan sisanya adalah buku ensiklopedia pengetahuan alam. Pilih 2 (dua) pernyataan yang benar berdasarkan informasi tersebut:",
+    opsiJawaban: [
+      "Jumlah seluruh koleksi buku cerita fiksi di pojok baca kelas V adalah 35 buku",
+      "Jumlah buku ensiklopedia lebih banyak daripada buku dongeng nusantara",
+      "Jumlah buku nonfiksi (ensiklopedia) di pojok baca tersebut adalah 15 buku",
+      "Selisih jumlah novel anak dan buku dongeng nusantara adalah 15 buku",
+    ],
+    kunciJawaban: [
+      "Jumlah seluruh koleksi buku cerita fiksi di pojok baca kelas V adalah 35 buku",
+      "Jumlah buku nonfiksi (ensiklopedia) di pojok baca tersebut adalah 15 buku",
+    ],
+    rubrik: "Kunci: A dan C. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-13",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      'Bacalah kutipan cerita berikut:\n"Matahari mulai terbenam di balik bukit ketika Arga masih tekun memunguti sampah plastik yang tertinggal di tepi lapangan desa. Meski teman-temannya sudah pulang sejak tadi, Arga tidak ingin lapangan tempat mereka berlatih sepak bola menjadi kotor."\nPilih 2 (dua) pernyataan analisis unsur intrinsik yang tepat:',
+    opsiJawaban: [
+      "Latar waktu dan tempat dalam kutipan cerita tersebut adalah sore hari di tepi lapangan desa",
+      "Tokoh Arga memiliki watak peduli lingkungan dan bertanggung jawab",
+      "Latar suasana yang tergambar dalam cerita tersebut adalah pagi hari yang ramai di dalam kelas",
+      "Tokoh Arga memiliki sifat pemalas dan suka menunda pekerjaan",
+    ],
+    kunciJawaban: [
+      "Latar waktu dan tempat dalam kutipan cerita tersebut adalah sore hari di tepi lapangan desa",
+      "Tokoh Arga memiliki watak peduli lingkungan dan bertanggung jawab",
+    ],
+    rubrik: "Kunci: A dan B. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-14",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Sinonim adalah kata-kata yang memiliki bentuk berbeda tetapi maknanya sama atau mirip. Pilih 2 (dua) pasangan kata sifat yang merupakan sinonim:",
+    opsiJawaban: [
+      "Pemberani = Gagah / Tak gentar",
+      "Pembohong = Jujur",
+      "Penyabar = Tenang / Tabah",
+      "Penyayang = Kejam",
+    ],
+    kunciJawaban: ["Pemberani = Gagah / Tak gentar", "Penyabar = Tenang / Tabah"],
+    rubrik: "Kunci: A dan C. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-15",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Majas personifikasi mengumpamakan benda mati seolah-olah dapat bertingkah laku seperti manusia. Pilih 2 (dua) kalimat yang menggunakan majas personifikasi:",
+    opsiJawaban: [
+      "Daun-daun kelapa di tepi pantai melambai-lambai menyapa para wisatawan",
+      "Peluit wasit menjerit panjang menandakan pertandingan futsal telah berakhir",
+      "Ayah pulang dari luar kota membawa buah tangan untuk kami",
+      "Gedung pencakar langit itu tingginya hampir menembus matahari",
+    ],
+    kunciJawaban: [
+      "Daun-daun kelapa di tepi pantai melambai-lambai menyapa para wisatawan",
+      "Peluit wasit menjerit panjang menandakan pertandingan futsal telah berakhir",
+    ],
+    rubrik: "Kunci: A dan B. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-16",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      'Perhatikan kalimat langsung berikut:\nRina berkata kepada Dodi, "Aku akan meminjamkan buku komikku kepadamu besok."\nJika kalimat tersebut diubah menjadi kalimat tidak langsung, pilih 2 (dua) perubahan yang tepat:',
+    opsiJawaban: [
+      'Tanda petik dua ("...") dihilangkan dan diganti dengan kata penghubung bahwa',
+      "Kata ganti aku berubah menjadi ia/dia, dan kata -mu berubah menjadi Dodi/nya",
+      "Tanda baca titik di akhir kalimat harus diubah menjadi tanda seru (!)",
+      'Kalimat tidak langsungnya menjadi: "Rina berkata aku akan meminjamkan komik besok."',
+    ],
+    kunciJawaban: [
+      'Tanda petik dua ("...") dihilangkan dan diganti dengan kata penghubung bahwa',
+      "Kata ganti aku berubah menjadi ia/dia, dan kata -mu berubah menjadi Dodi/nya",
+    ],
+    rubrik: "Kunci: A dan B. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-17",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Untuk mengasah hobinya bermain gitar, Fajar rutin berlatih setiap hari Selasa dan Jumat. Pada setiap pertemuan, Fajar berlatih selama 45 menit untuk teknik petikan dasar dan 15 menit untuk menyanyikan lagu. Pilih 2 (dua) simpulan yang tepat berdasarkan teks tersebut:",
+    opsiJawaban: [
+      "Dalam satu kali pertemuan latihan, Fajar menghabiskan waktu selama 60 menit (1 jam)",
+      "Dalam satu minggu (2 kali pertemuan), total waktu latihan gitar Fajar adalah 120 menit",
+      "Waktu untuk menyanyikan lagu lebih lama dibandingkan waktu latihan petikan dasar",
+      "Dalam satu minggu, Fajar berlatih gitar selama 90 menit",
+    ],
+    kunciJawaban: [
+      "Dalam satu kali pertemuan latihan, Fajar menghabiskan waktu selama 60 menit (1 jam)",
+      "Dalam satu minggu (2 kali pertemuan), total waktu latihan gitar Fajar adalah 120 menit",
+    ],
+    rubrik: "Kunci: A dan B. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-18",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Teks bacaan dapat dibedakan menjadi teks fiksi dan teks nonfiksi. Pilih 2 (dua) ciri utama yang menunjukkan suatu bacaan termasuk teks nonfiksi:",
+    opsiJawaban: [
+      "Ditulis berdasarkan fakta, data pengamatan, atau peristiwa yang benar-benar terjadi",
+      "Memiliki tokoh hewan yang dapat berbicara dan memiliki kekuatan sihir",
+      "Menggunakan bahasa yang lugas (bermakna sebenarnya) dan bersifat informatif",
+      "Alur ceritanya murni hasil imajinasi atau khayalan penulis",
+    ],
+    kunciJawaban: [
+      "Ditulis berdasarkan fakta, data pengamatan, atau peristiwa yang benar-benar terjadi",
+      "Menggunakan bahasa yang lugas (bermakna sebenarnya) dan bersifat informatif",
+    ],
+    rubrik: "Kunci: A dan C. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-19",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Ibu Guru meminta setiap siswa maju ke depan kelas untuk menceritakan diri sendiri dan sahabat sebangkunya secara lisan. Pilih 2 (dua) sikap dan penggunaan bahasa yang santun saat berbicara di depan kelas:",
+    opsiJawaban: [
+      "Mengawali pembicaraan dengan salam pembuka serta menggunakan kalimat yang sopan",
+      "Menceritakan kelebihan dan hobi sahabat tanpa membuka aib atau mengejek kekurangannya",
+      "Berbicara sambil membelakangi teman-teman dan menggunakan kata-kata kasar",
+      "Membanggakan diri sendiri secara berlebihan sambil meremehkan hobi teman lain",
+    ],
+    kunciJawaban: [
+      "Mengawali pembicaraan dengan salam pembuka serta menggunakan kalimat yang sopan",
+      "Menceritakan kelebihan dan hobi sahabat tanpa membuka aib atau mengejek kekurangannya",
+    ],
+    rubrik: "Kunci: A dan B. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-20",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Dari 25 siswa kelas V yang didata hobinya, tercatat 10 siswa gemar olahraga, 8 siswa gemar menggambar, 5 siswa gemar membaca cerita, dan sisanya gemar berkebun. Ketua kelas akan menyampaikan laporan hasil pendataan tersebut secara lisan kepada wali kelas. Pilih 2 (dua) pernyataan evaluasi yang tepat:",
+    opsiJawaban: [
+      "Jumlah siswa yang gemar berkebun adalah 2 orang, sedangkan hobi olahraga paling banyak diminati yaitu sebesar 40 persen",
+      "Saat menyampaikan laporan lisan kepada guru, ketua kelas harus menggunakan bahasa Indonesia yang baku, jelas, dan santun",
+      "Hobi berkebun sebaiknya dilarang karena hanya dipilih oleh sedikit siswa",
+      "Jumlah gabungan siswa yang gemar menggambar dan membaca cerita adalah 15 orang",
+    ],
+    kunciJawaban: [
+      "Jumlah siswa yang gemar berkebun adalah 2 orang, sedangkan hobi olahraga paling banyak diminati yaitu sebesar 40 persen",
+      "Saat menyampaikan laporan lisan kepada guru, ketua kelas harus menggunakan bahasa Indonesia yang baku, jelas, dan santun",
+    ],
+    rubrik: "Kunci: A dan B. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+
+  // 10 Isian Singkat (Skor 2)
+  {
+    id: "bind-q-21",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Di dalam buku cerita bergambar, orang yang bertugas membuat gambar atau ilustrasi agar isi cerita tampak lebih hidup dan menarik disebut ....",
+    opsiJawaban: [],
+    kunciJawaban: "Ilustrator",
+    rubrik: "Kunci: Ilustrator. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-22",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Saat memperkenalkan diri dan cita-cita melalui karya sastra sederhana, kita dapat menulis puisi yang huruf-huruf awal pada setiap barisnya disusun secara vertikal membentuk nama diri kita yang disebut puisi ....",
+    opsiJawaban: [],
+    kunciJawaban: "Akrostik",
+    rubrik: "Kunci: Akrostik. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-23",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      'Bacalah kutipan berikut: "Suasana ruangan itu sangat hening. Ratusan buku tersusun rapi di rak-rak kayu yang tinggi, sementara seorang petugas tampak mencatat kartu peminjaman milik siswa di meja sudut." Latar tempat dari kutipan cerita tersebut adalah di ....',
+    opsiJawaban: [],
+    kunciJawaban: "Perpustakaan|toko buku|perpustakaan sekolah",
+    rubrik: "Kunci: Perpustakaan / toko buku. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-24",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Kata dasar 'tolong' apabila diberi awalan pe- untuk menggambarkan sifat seseorang yang gemar membantu kesulitan temannya akan berubah bentuk menjadi kata ....",
+    opsiJawaban: [],
+    kunciJawaban: "Penolong",
+    rubrik: "Kunci: Penolong. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-25",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      'Perhatikan kalimat berikut: "Teriakan para penonton di tepi lapangan terdengar membelah angkasa saat tim sekolah berhasil mencetak gol kemenangan." Kalimat yang menyatakan sesuatu secara berlebih-lebihan tersebut menggunakan majas ....',
+    opsiJawaban: [],
+    kunciJawaban: "Hiperbola",
+    rubrik: "Kunci: Hiperbola. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-26",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Sebuah buku cerita memiliki ketebalan 80 halaman. Pada hari Sabtu, Tia telah membaca 25 halaman, kemudian pada hari Minggu ia melanjutkan membaca sebanyak 20 halaman lagi. Sisa halaman buku yang belum dibaca oleh Tia adalah ... halaman.",
+    opsiJawaban: [],
+    kunciJawaban: "35|35 halaman",
+    rubrik: "Kunci: 35 halaman (80 - 25 - 20 = 35). Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-27",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      'Kalimat langsung: Pak Guru berkata, "Besok kita akan mengadakan kunjungan ke pameran buku." Jika diubah menjadi kalimat tidak langsung menjadi: Pak Guru mengatakan ... besok mereka akan mengadakan kunjungan ke pameran buku.',
+    opsiJawaban: [],
+    kunciJawaban: "Bahwa",
+    rubrik: "Kunci: Bahwa. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-28",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Dalam unsur intrinsik sebuah cerita fiksi, individu atau pelaku rekaan yang mengalami berbagai peristiwa di dalam alur cerita disebut ....",
+    opsiJawaban: [],
+    kunciJawaban: "Tokoh",
+    rubrik: "Kunci: Tokoh. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-29",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Dalam kegiatan menceritakan pengalaman hobi secara lisan, setiap siswa diberi waktu berbicara selama 4 menit di depan kelas. Jika satu kelompok terdiri atas 4 orang siswa yang tampil bergantian tanpa jeda, maka waktu yang dibutuhkan kelompok tersebut adalah ... menit.",
+    opsiJawaban: [],
+    kunciJawaban: "16|16 menit",
+    rubrik: "Kunci: 16 menit. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "bind-q-30",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Ketika ingin meminta bantuan atau meminjam buku kamus milik teman sebangku secara lisan, kita wajib mengawalinya dengan mengucapkan kata ... agar terdengar santun dan menghargai pemiliknya.",
+    opsiJawaban: [],
+    kunciJawaban: "Tolong|bolehkah|mohon izin|permisi",
+    rubrik: "Kunci: Tolong / bolehkah / mohon izin. Skor Maksimal: 2",
+    bobotSkor: 2,
+  },
+
+  // 5 Uraian (Skor Maksimal 4)
+  {
+    id: "bind-q-31",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.URAIAN,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Di perpustakaan sekolah terdapat koleksi buku fiksi dan buku nonfiksi. Jelaskan perbedaan mendasar antara buku fiksi dan buku nonfiksi dilihat dari sifat isinya, kemudian tuliskan masing-masing 2 (dua) contoh jenis bukunya!",
+    opsiJawaban: [],
+    kunciJawaban:
+      "Buku fiksi berisi cerita khayalan/imajinasi (contoh: dongeng, cerpen, novel), sedangkan buku nonfiksi berisi fakta dan ilmu pengetahuan nyata (contoh: kamus, biografi, buku pelajaran).",
+    rubrik:
+      "Skor Maksimal 4: Menjelaskan perbedaan sifat isi buku fiksi (khayalan/imajinasi) vs nonfiksi (fakta/nyata) (2 poin); memberikan 2 contoh fiksi & 2 contoh nonfiksi yang tepat (2 poin).",
+    bobotSkor: 4,
+  },
+  {
+    id: "bind-q-32",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.URAIAN,
+    kodeTP: TP2,
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Perhatikan ketiga kalimat berikut!\n(1) Angin pagi membelai lembut pucuk-pucuk padi di sawah.\n(2) Raja siang mulai memancarkan sinarnya yang hangat dari ufuk timur.\n(3) Hasan berlatih renang dengan sangat giat hingga keringatnya membanjiri seluruh kolam.\nTentukan jenis majas pada kalimat (1), (2), dan (3), kemudian tuliskan sinonim serta antonim dari kata giat!",
+    opsiJawaban: [],
+    kunciJawaban:
+      "(1) Majas personifikasi, (2) Majas metafora, (3) Majas hiperbola. Sinonim kata giat = rajin/tekun, antonimnya = malas.",
+    rubrik:
+      "Skor Maksimal 4: Identifikasi 3 majas tepat masing-masing 1 poin (total 3 poin); sinonim (rajin/tekun) dan antonim (malas) kata giat (1 poin).",
+    bobotSkor: 4,
+  },
+  {
+    id: "bind-q-33",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.URAIAN,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      'Bacalah penggalan cerita berikut!\nSiang itu di teras kelas, Sari tampak bersedih karena buku catatannya hilang. Mira menghampiri sahabatnya itu dengan ramah. Mira berkata kepada Sari, "Aku akan membantumu mencari buku catatan yang hilang di taman sekolah." Setelah mencari bersama, buku itu akhirnya ditemukan di dekat bangku taman.\nBerdasarkan cerita di atas: (a) Simpulkan bagaimana watak tokoh Mira dan apa amanat ceritanya, serta (b) Ubahlah kalimat langsung ucapan Mira menjadi kalimat tidak langsung yang tepat!',
+    opsiJawaban: [],
+    kunciJawaban:
+      "(a) Watak Mira peduli dan penolong, amanatnya saling membantu teman yang kesulitan. (b) Kalimat tidak langsung: Mira berkata kepada Sari bahwa ia akan membantunya mencari buku catatan yang hilang di taman sekolah.",
+    rubrik:
+      "Skor Maksimal 4: (a) Watak Mira & amanat tepat (2 poin); (b) pengubahan menjadi kalimat tidak langsung dengan kata 'bahwa' dan kata ganti yang benar (2 poin).",
+    bobotSkor: 4,
+  },
+  {
+    id: "bind-q-34",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.URAIAN,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Bayangkan kamu diminta maju ke depan kelas untuk menceritakan dirimu dan sahabatmu secara lisan. Tuliskan sebuah naskah singkat (4-5 kalimat) menggunakan bahasa yang santun yang memuat: salam pembuka, hobimu beserta cara kamu menekuninya, serta dua sifat terpuji yang dimiliki oleh sahabat baikmu!",
+    opsiJawaban: [],
+    kunciJawaban:
+      "Contoh: Selamat pagi teman-teman. Nama saya Adena, hobi saya membaca dan saya menekuninya dengan membaca buku 20 menit setiap hari. Sahabat baik saya bernama Nadia, ia anak yang sangat ramah dan rajin membantu teman.",
+    rubrik:
+      "Skor Maksimal 4: Memuat salam pembuka santun (1 poin), deskripsi hobi dan cara menekuninya (1.5 poin), serta dua sifat baik sahabat dengan kosakata kata sifat tepat (1.5 poin).",
+    bobotSkor: 4,
+  },
+  {
+    id: "bind-q-35",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.URAIAN,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Dalam program gemar membaca, Dani menargetkan selesai membaca sebuah buku setebal 100 halaman dalam waktu 4 minggu. Pada minggu ke-1 ia membaca 20 halaman, minggu ke-2 membaca 25 halaman, dan minggu ke-3 hanya membaca 15 halaman karena terlalu asyik bermain gim. Hitunglah berapa halaman yang sudah dibaca Dani dan berapa halaman yang harus ia selesaikan pada minggu ke-4 agar targetnya tercapai, kemudian tuliskan kalimat saran yang santun untuk memotivasi Dani!",
+    opsiJawaban: [],
+    kunciJawaban:
+      "Total halaman sudah dibaca = 20 + 25 + 15 = 60 halaman. Kekurangan minggu ke-4 = 100 - 60 = 40 halaman. Saran santun: Sebaiknya Dani mengurangi waktu bermain gim dan menyisihkan waktu membaca setiap sore agar target 40 halaman terselesaikan tepat waktu.",
+    rubrik:
+      "Skor Maksimal 4: Menghitung total dibaca 60 halaman (1 poin), sisa 40 halaman (1 poin), dan menuliskan kalimat saran yang santun dan memotivasi (2 poin).",
+    bobotSkor: 4,
+  },
+];
+
+export const BINDO_PRACTICE_QUESTIONS: Question[] = [
+  {
+    id: "lat-bind-1",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Bagian akhir buku nonfiksi yang berisi daftar kata-kata penting beserta artinya yang disusun berdasarkan urutan abjad untuk memudahkan pembaca memahami istilah disebut ....",
+    opsiJawaban: ["Daftar isi", "Glosarium", "Sampul belakang", "Kata pengantar"],
+    kunciJawaban: "Glosarium",
+    rubrik: "Kunci: B (Glosarium). Skor: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "lat-bind-2",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      'Dalam kalimat "Meski gagal pada percobaan pertama, Rina tetap berhati baja dan terus berlatih hingga berhasil." Ungkapan "berhati baja" bermakna ....',
+    opsiJawaban: [
+      "Mudah menyerah saat kesulitan",
+      "Memiliki tekad yang sangat kuat dan pantang menyerah",
+      "Bersikap kasar kepada teman-temannya",
+      "Suka mengoleksi benda logam",
+    ],
+    kunciJawaban: "Memiliki tekad yang sangat kuat dan pantang menyerah",
+    rubrik: "Kunci: B (Metafora tekad kuat). Skor: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "lat-bind-3",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Bacalah teks singkat berikut! 'Setiap sore, warga kampung meluangkan waktu 30 menit untuk menyiram tanaman di gang sempit agar udara terasa sejuk. Kini gang itu menjadi lingkungan yang asri dan nyaman.' Simpulan yang paling tepat dari teks tersebut adalah ....",
+    opsiJawaban: [
+      "Warga kampung hanya menyiram tanaman di pagi hari",
+      "Kebiasaan merawat tanaman bersama membuat lingkungan gang menjadi asri dan sejuk",
+      "Gang sempit tidak cocok ditanami bunga hias",
+      "Tanaman akan layu jika disiram selama 30 menit",
+    ],
+    kunciJawaban:
+      "Kebiasaan merawat tanaman bersama membuat lingkungan gang menjadi asri dan sejuk",
+    rubrik: "Kunci: B. Skor: 1",
+    bobotSkor: 1,
+  },
+  {
+    id: "lat-bind-4",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Dalam membaca teks informasi, kita perlu menemukan ide pokok paragraf. Pilih 2 (dua) pernyataan yang benar mengenai ciri-ciri ide pokok:",
+    opsiJawaban: [
+      "Merupakan gagasan utama yang menjadi dasar pengembangan seluruh kalimat dalam paragraf",
+      "Biasanya terdapat di dalam kalimat utama pada awal, akhir, atau awal-akhir paragraf",
+      "Selalu berisi contoh-contoh rinci yang letaknya hanya di tengah kalimat",
+      "Tidak memiliki hubungan dengan kalimat penjelas di dalam paragraf",
+    ],
+    kunciJawaban: [
+      "Merupakan gagasan utama yang menjadi dasar pengembangan seluruh kalimat dalam paragraf",
+      "Biasanya terdapat di dalam kalimat utama pada awal, akhir, atau awal-akhir paragraf",
+    ],
+    rubrik: "Kunci: A dan B. Skor: 2 (1 jika benar satu).",
+    bobotSkor: 2,
+  },
+  {
+    id: "lat-bind-5",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Pilih 2 (dua) kalimat di bawah ini yang menggunakan kata sifat berimbuhan pe- dengan makna yang tepat:",
+    opsiJawaban: [
+      "Siska anak yang pemalu sehingga ia sering menunduk saat berkenalan dengan orang baru",
+      "Rendi dikenal sebagai siswa yang penyabar karena tidak mudah marah saat diganggu",
+      "Kata dasar 'malas' apabila mendapat awalan pe- berubah menjadi 'penmalas'",
+      "Kata 'pemaaf' berarti orang yang suka memarahi kesalahan temannya",
+    ],
+    kunciJawaban: [
+      "Siska anak yang pemalu sehingga ia sering menunduk saat berkenalan dengan orang baru",
+      "Rendi dikenal sebagai siswa yang penyabar karena tidak mudah marah saat diganggu",
+    ],
+    rubrik: "Kunci: A dan B. Skor: 2 (1 jika benar satu).",
+    bobotSkor: 2,
+  },
+  {
+    id: "lat-bind-6",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.PG_KOMPLEKS,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Dalam acara pameran buku kelas V, tercatat 60 pengunjung pada hari Senin dan 90 pengunjung pada hari Selasa. Ketua panitia akan menyampaikan laporan lisan kepada kepala sekolah. Pilih 2 (dua) pernyataan yang benar:",
+    opsiJawaban: [
+      "Total pengunjung pameran buku selama dua hari tersebut adalah 150 orang",
+      "Ketua panitia menyampaikan laporan dengan salam pembuka, data akurat, dan bahasa Indonesia yang santun",
+      "Pengunjung hari Senin lebih banyak dibandingkan hari Selasa",
+      "Laporan lisan sebaiknya disampaikan dengan berteriak tanpa menyertakan angka",
+    ],
+    kunciJawaban: [
+      "Total pengunjung pameran buku selama dua hari tersebut adalah 150 orang",
+      "Ketua panitia menyampaikan laporan dengan salam pembuka, data akurat, dan bahasa Indonesia yang santun",
+    ],
+    rubrik: "Kunci: A dan B. Skor: 2 (1 jika benar satu).",
+    bobotSkor: 2,
+  },
+  {
+    id: "lat-bind-7",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 2",
+    deskripsiTP: TP2,
+    tingkatKesulitan: "Mudah",
+    pertanyaan:
+      "Kata sifat 'ceroboh' memiliki antonim (lawan kata) yang menggambarkan sikap penuh perhatian dan hati-hati dalam bertindak, yaitu kata ....",
+    opsiJawaban: [],
+    kunciJawaban: "Teliti|cermat|hati-hati",
+    rubrik: "Kunci: Teliti / cermat / hati-hati. Skor: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "lat-bind-8",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.ISIAN_SINGKAT,
+    kodeTP: "TP 1",
+    deskripsiTP: TP1,
+    tingkatKesulitan: "Sedang",
+    pertanyaan:
+      "Sebuah majalah dinding sekolah memiliki 4 rubrik utama: Puisi (3 halaman), Cerpen (5 halaman), Berita Sekolah (4 halaman), dan Teka-teki (2 halaman). Total halaman isi pada majalah dinding tersebut adalah ... halaman.",
+    opsiJawaban: [],
+    kunciJawaban: "14|14 halaman",
+    rubrik: "Kunci: 14 (3 + 5 + 4 + 2 = 14 halaman). Skor: 2",
+    bobotSkor: 2,
+  },
+  {
+    id: "lat-bind-9",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.URAIAN,
+    kodeTP: "TP 3",
+    deskripsiTP: TP3,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      'Ubahlah dua kalimat langsung berikut menjadi kalimat tidak langsung yang sesuai kaidah EYD:\n(a) Ibu guru berpesan kepada murid-murid, "Jangan lupa membawa buku cerita besok pagi!"\n(b) Budi berkata kepada Ani, "Aku sudah menyelesaikan tugas ringkasan cerpen milikku."',
+    opsiJawaban: [],
+    kunciJawaban:
+      "(a) Ibu guru berpesan kepada murid-murid agar tidak lupa membawa buku cerita besok pagi. (b) Budi berkata kepada Ani bahwa ia sudah menyelesaikan tugas ringkasan cerpen miliknya.",
+    rubrik:
+      "Skor Maksimal 4: Kalimat (a) tepat menghilangkan tanda petik dan mengubah menjadi kalimat perintah tidak langsung (2 poin); Kalimat (b) tepat menambahkan kata hubung 'bahwa' serta mengubah kata ganti aku/ku menjadi ia/nya (2 poin).",
+    bobotSkor: 4,
+  },
+  {
+    id: "lat-bind-10",
+    mataPelajaran: MAPEL,
+    tipeSoal: TipeSoal.URAIAN,
+    kodeTP: "TP 4",
+    deskripsiTP: TP4,
+    tingkatKesulitan: "Sukar",
+    pertanyaan:
+      "Saat presentasi kelompok di depan kelas, kelompokmu melihat gambar poster karya kelompok lain memiliki tulisan yang sangat bagus dan jelas, tetapi warna latar belakangnya terlalu gelap sehingga teks agak sulit dibaca dari belakang. Tuliskan 2 (dua) kalimat tanggapan lisan yang berisi pujian sekaligus saran perbaikan dengan bahasa yang santun!",
+    opsiJawaban: [],
+    kunciJawaban:
+      "Contoh: Tulisan dan informasi pada poster kelompok kalian sudah sangat bagus dan rapi. Akan lebih mudah dibaca dari bangku belakang apabila warna latar belakangnya dibuat lebih cerah.",
+    rubrik:
+      "Skor Maksimal 4: Memuat kalimat apresiasi/pujian yang tulus terhadap kelebihan karya (2 poin) dan kalimat saran perbaikan yang membangun serta menggunakan kata-kata santun (2 poin).",
+    bobotSkor: 4,
+  },
+];
