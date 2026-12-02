@@ -76,6 +76,7 @@ import {
   updateSubmissionReviewInRealtimeDb,
   updateSubmissionSheetsStatusInRealtimeDb,
 } from "../utils/firestoreSync";
+import { isRemedialSubmission } from "../utils/remedial";
 
 interface AdminPanelProps {
   session: ActiveSession;
@@ -550,7 +551,7 @@ export function AdminPanel({
     void updateSubmissionReviewInRealtimeDb(withReviewer, actorRole).then((res) => {
       if (res.ok) {
         showToast(
-          `Berhasil! Nilai koreksi uraian ${withReviewer.namaSiswa} tersimpan ke Firebase Realtime Database.`
+          `Berhasil! Nilai koreksi ${withReviewer.namaSiswa} tersimpan & disahkan ke Firebase Realtime Database.`
         );
       } else {
         showToast(
@@ -561,12 +562,25 @@ export function AdminPanel({
   };
 
   const handleDeleteSubmission = (id: string) => {
+    const targetSub = data.submissions.find((s) => s.id === id);
+    const isRem = targetSub ? isRemedialSubmission(targetSub) : false;
+
     onUpdateData((prev) => ({
       ...prev,
       submissions: prev.submissions.filter((s) => s.id !== id),
     }));
     void deleteSubmissionInRealtimeDb(id).then((res) => {
-      if (res.ok) {
+      if (isRem && targetSub) {
+        if (res.ok) {
+          showToast(
+            `Riwayat remidial ${targetSub.namaSiswa} (${targetSub.mataPelajaran}) dihapus. Nilai Final kembali ke nilai sebelum remidial.`
+          );
+        } else {
+          showToast(
+            `Riwayat remidial ${targetSub.namaSiswa} dihapus lokal (Nilai Final kembali ke nilai sebelum remidial), namun gagal hapus di Realtime Database: ${res.error}.`
+          );
+        }
+      } else if (res.ok) {
         showToast("Data pengumpulan ujian dihapus dari Firebase Realtime Database.");
       } else {
         showToast(`Dihapus lokal (gagal hapus di Realtime Database: ${res.error}).`);

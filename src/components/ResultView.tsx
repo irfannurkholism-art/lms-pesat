@@ -40,6 +40,8 @@ export function ResultView({
     submission,
     allSubmissions && allSubmissions.length > 0 ? allSubmissions : [submission]
   );
+  const isReviewedByTeacher = Boolean(submission.sudahDitinjauGuru);
+  const canShowScore = tampilkanNilaiKeSiswa || isReviewedByTeacher;
 
   const formatDuration = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -126,22 +128,28 @@ export function ResultView({
               </div>
             )}
             {submission.sudahDitinjauGuru && (
-              <div className="inline-flex items-center gap-2 pt-1 text-xs text-emerald-200">
+              <div className="inline-flex items-center gap-2 pt-1 text-xs text-emerald-200 font-semibold">
                 <UserCheck size={14} />
                 <span>
                   {isRem
-                    ? "Jawaban remidial telah dikoreksi dan disahkan oleh guru."
-                    : "Nilai uraian telah diverifikasi dan disahkan oleh guru."}
+                    ? `Jawaban remidial telah dikoreksi guru · Nilai Final: ${remStatus.nilaiFinal}/100.`
+                    : `Jawaban telah dikoreksi dan Nilai Final (${remStatus.nilaiFinal}/100) telah disahkan oleh guru.`}
                 </span>
               </div>
             )}
           </div>
 
-          {tampilkanNilaiKeSiswa ? (
+          {canShowScore ? (
             <div className="rounded-2xl bg-white/12 border border-white/20 px-7 py-5 flex items-center gap-6 shrink-0">
               <div>
                 <div className="text-xs text-emerald-200 font-medium">
-                  {remStatus.status === "sudah_remidial" ? "Nilai Final (KKM)" : "Skor Akhir"}
+                  {isReviewedByTeacher
+                    ? remStatus.status === "sudah_remidial"
+                      ? "Nilai Final (KKM · Dikoreksi Guru)"
+                      : "Nilai Final (Dikoreksi Guru)"
+                    : remStatus.status === "sudah_remidial"
+                    ? "Nilai Final (KKM)"
+                    : "Nilai Final"}
                 </div>
                 <div className="text-4xl font-extrabold font-mono-tabular mt-0.5">
                   {remStatus.nilaiFinal}
@@ -150,7 +158,9 @@ export function ResultView({
                 <div className="text-xs text-emerald-100/80 font-mono-tabular mt-1">
                   {isRem
                     ? `Skor 5 Soal: ${remStatus.skorAsli}/100 (${submission.totalPoinDiperoleh}/${submission.totalPoinMaksimal} Poin)`
-                    : `${submission.totalPoinDiperoleh} / ${submission.totalPoinMaksimal} Poin`}
+                    : `${submission.totalPoinDiperoleh} / ${submission.totalPoinMaksimal} Poin${
+                        isReviewedByTeacher ? " · Disahkan Guru" : ""
+                      }`}
                 </div>
               </div>
               <div className="h-12 w-px bg-white/20" aria-hidden="true" />
@@ -357,10 +367,10 @@ export function ResultView({
       </section>
 
       {/* Detail Evaluasi Per Soal */}
-      {tampilkanNilaiKeSiswa && (
+      {canShowScore && (
         <section className="liquid-glass rounded-2xl p-6 space-y-4">
           <h3 className="text-lg font-bold text-emerald-950 dark:text-emerald-50">
-            Rincian Evaluasi & Koreksi Jawaban
+            Rincian Evaluasi &amp; Koreksi Jawaban
           </h3>
 
           <div className="divide-y divide-emerald-500/15">
@@ -373,9 +383,17 @@ export function ResultView({
               return (
                 <div key={detail.questionId} className="py-5 first:pt-2 last:pb-1 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs font-medium text-emerald-800/75 dark:text-emerald-200/75">
-                      Soal {index + 1} · {getTipeSoalLabel(detail.tipeSoal)} ·{" "}
-                      <span className="font-mono-tabular font-semibold">{detail.kodeTP}</span>
+                    <div className="text-xs font-medium text-emerald-800/75 dark:text-emerald-200/75 flex flex-wrap items-center gap-2">
+                      <span>
+                        Soal {index + 1} · {getTipeSoalLabel(detail.tipeSoal)} ·{" "}
+                        <span className="font-mono-tabular font-semibold">{detail.kodeTP}</span>
+                      </span>
+                      {detail.dinilaiOleh === "guru" && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                          <UserCheck size={11} />
+                          Dikoreksi Guru
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2 text-xs font-bold font-mono-tabular">

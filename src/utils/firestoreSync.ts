@@ -595,9 +595,24 @@ export async function updateSubmissionSheetsStatusInRealtimeDb(
   }
 }
 
+function removePendingSyncForSubmission(submissionId: string): void {
+  const docId = sanitizeDocId(submissionId);
+  const queue = loadPendingQueue();
+  if (queue.length === 0) return;
+  const filtered = queue.filter((item) => {
+    if (item.submissionId && sanitizeDocId(item.submissionId) === docId) return false;
+    if (item.submission && sanitizeDocId(item.submission.id) === docId) return false;
+    return true;
+  });
+  if (filtered.length !== queue.length) {
+    savePendingQueue(filtered);
+  }
+}
+
 export async function deleteSubmissionInRealtimeDb(
   submissionId: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  removePendingSyncForSubmission(submissionId);
   const runtime = getFirebaseRuntime();
   if (!runtime) return { ok: false, error: "Firebase nonaktif." };
   const docId = sanitizeDocId(submissionId);

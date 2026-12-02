@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  UserCheck,
   X,
   Zap,
 } from "lucide-react";
@@ -645,15 +646,31 @@ export function StudentDashboard({
 
                           {summary && status === "sudah_remidial" && summary.latestRemedialSubmission && (
                             <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-100 space-y-0.5">
-                              <div className="font-bold">
-                                Nilai Final Otomatis KKM: {summary.nilaiFinal}/100
+                              <div className="font-bold flex items-center gap-1.5">
+                                {summary.remedialReviewedByTeacher && (
+                                  <UserCheck size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                )}
+                                <span>
+                                  {summary.remedialReviewedByTeacher
+                                    ? `Nilai Final (Setelah Dikoreksi Guru): ${summary.nilaiFinal}/100`
+                                    : `Nilai Final Otomatis KKM: ${summary.nilaiFinal}/100`}
+                                </span>
                               </div>
                               <div className="text-[11px] opacity-85">
                                 Skor 5 soal remidial: {summary.skorRemidialAsli}/100 ·{" "}
                                 {summary.remedialReviewedByTeacher
-                                  ? "Sudah dikoreksi guru"
+                                  ? "Sudah dikoreksi & disahkan guru"
                                   : "Menunggu koreksi guru"}
                               </div>
+                            </div>
+                          )}
+
+                          {summary && status === "tuntas" && summary.bestMainSubmission?.sudahDitinjauGuru && (
+                            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-100 flex items-center gap-2 font-semibold">
+                              <UserCheck size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <span>
+                                Nilai Final (Setelah Dikoreksi Guru): {summary.nilaiFinal}/100
+                              </span>
                             </div>
                           )}
 
@@ -788,6 +805,13 @@ export function StudentDashboard({
                     const latestSubmission = subjectSubmissions[0];
                     const summary = subjectSummaries.get(subject.id) || null;
                     const displayScore = summary ? summary.nilaiFinal : 0;
+                    const isReviewedByTeacher = Boolean(
+                      summary?.latestRemedialSubmission?.sudahDitinjauGuru ||
+                        summary?.bestMainSubmission?.sudahDitinjauGuru ||
+                        latestSubmission?.sudahDitinjauGuru
+                    );
+                    const canShowSubjectScore =
+                      settings.tampilkanNilaiKeSiswa || isReviewedByTeacher;
 
                     return (
                       <article
@@ -927,14 +951,14 @@ export function StudentDashboard({
                                     </button>
                                   )}
 
-                                  {settings.tampilkanNilaiKeSiswa && (
+                                  {canShowSubjectScore && (
                                     <div className="text-right shrink-0 pl-1">
-                                      <div className={`text-[10px] ${subjTheme.statsLabel}`}>
-                                        {summary?.statusRemidial === "sudah_remidial"
-                                          ? "Final KKM"
-                                          : attemptCount > 1
-                                          ? "Terbaik"
-                                          : "Skor"}
+                                      <div className={`text-[10px] font-semibold ${subjTheme.statsLabel}`}>
+                                        {isReviewedByTeacher
+                                          ? "Nilai Final (Guru)"
+                                          : summary?.statusRemidial === "sudah_remidial"
+                                          ? "Nilai Final (KKM)"
+                                          : "Nilai Final"}
                                       </div>
                                       <div
                                         className={`text-base font-extrabold font-mono-tabular ${subjTheme.accentText}`}
@@ -944,6 +968,18 @@ export function StudentDashboard({
                                     </div>
                                   )}
                                 </div>
+
+                                {isReviewedByTeacher && summary && (
+                                  <div className="rounded-xl bg-emerald-500/12 border border-emerald-500/25 px-3 py-2 text-[11px] font-semibold text-emerald-900 dark:text-emerald-100 flex items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5">
+                                      <UserCheck size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                      Nilai Final setelah dikoreksi guru:
+                                    </span>
+                                    <span className="font-mono-tabular font-extrabold text-emerald-700 dark:text-emerald-300">
+                                      {displayScore}/100
+                                    </span>
+                                  </div>
+                                )}
 
                                 {summary?.statusRemidial === "perlu_remidial" && (
                                   <button
@@ -1014,6 +1050,8 @@ export function StudentDashboard({
                   const subTheme = getSubjectTheme(sub.mataPelajaran);
                   const isRem = isRemedialSubmission(sub);
                   const remInfo = resolveSubmissionRemedialStatus(sub, mySubmissions);
+                  const canShowHistoryScore =
+                    settings.tampilkanNilaiKeSiswa || Boolean(sub.sudahDitinjauGuru);
 
                   return (
                     <div
@@ -1051,6 +1089,12 @@ export function StudentDashboard({
                                 TP Tercapai: {sub.analisisTP.filter((t) => t.tercapai).length} /{" "}
                                 {sub.analisisTP.length} Kompetensi
                               </span>
+                              {sub.sudahDitinjauGuru && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-800 dark:text-emerald-200 font-semibold">
+                                  <UserCheck size={12} />
+                                  Dikoreksi Guru · Nilai Final: {remInfo.nilaiFinal}
+                                </span>
+                              )}
                               {remInfo.status === "perlu_remidial" && (
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-200 font-semibold">
                                   <AlertTriangle size={12} />
@@ -1076,8 +1120,13 @@ export function StudentDashboard({
                         </div>
 
                         <div className="flex items-center gap-4">
-                          {settings.tampilkanNilaiKeSiswa && (
+                          {canShowHistoryScore && (
                             <div className="text-right">
+                              <div className={`text-[11px] font-semibold ${subTheme.descText}`}>
+                                {sub.sudahDitinjauGuru
+                                  ? "Nilai Final (Dikoreksi Guru)"
+                                  : "Nilai Final"}
+                              </div>
                               <div className={`text-2xl font-extrabold font-mono-tabular ${subTheme.accentText}`}>
                                 {remInfo.nilaiFinal}
                               </div>

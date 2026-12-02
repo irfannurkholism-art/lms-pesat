@@ -8,6 +8,7 @@ import {
   Eye,
   FileSpreadsheet,
   Loader2,
+  PenLine,
   RefreshCw,
   Send,
   ShieldAlert,
@@ -47,7 +48,17 @@ interface SubmissionReviewTabProps {
   onSendToSheets?: (submission: StudentSubmission) => Promise<void>;
 }
 
-type ReviewSubView = "daftar" | "remidial" | "rekap_final";
+type ReviewSubView = "daftar" | "isian" | "remidial" | "rekap_final";
+
+interface ConfirmDeleteState {
+  ids: string[];
+  isRemedial: boolean;
+  namaSiswa: string;
+  mataPelajaran: string;
+  kelas: string;
+  nilaiAwalBeforeRemedial?: number | null;
+  kktp: number;
+}
 
 export function SubmissionReviewTab({
   submissions,
@@ -66,11 +77,14 @@ export function SubmissionReviewTab({
   const [filterStatusRemidial, setFilterStatusRemidial] = useState<
     "ALL" | StatusRemidial
   >("ALL");
+  const [filterIsianStatus, setFilterIsianStatus] = useState<"ALL" | "belum" | "sudah">("ALL");
   const [activeSub, setActiveSub] = useState<StudentSubmission | null>(null);
+  const [modalTypeFilter, setModalTypeFilter] = useState<"all" | "isian" | "uraian">("all");
   const [draftDetails, setDraftDetails] = useState<QuestionScoreDetail[]>([]);
   const [regradingAI, setRegradingAI] = useState(false);
   const [aiStatusMsg, setAiStatusMsg] = useState("");
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<ConfirmDeleteState | null>(null);
 
   const hasWebhook = Boolean((webhookUrl || "").trim());
 
@@ -176,6 +190,42 @@ export function SubmissionReviewTab({
     });
   }, [allFinalSummaries, filterSubject, filterClass]);
 
+  const isIsianReviewedByTeacher = (sub: StudentSubmission) =>
+    Boolean(
+      sub.sudahDitinjauGuru ||
+        sub.detailJawaban.some(
+          (d) => d.tipeSoal === TipeSoal.ISIAN_SINGKAT && d.dinilaiOleh === "guru"
+        )
+    );
+
+  const allIsianSubmissions = useMemo(() => {
+    return submissions
+      .filter((s) => s.detailJawaban.some((d) => d.tipeSoal === TipeSoal.ISIAN_SINGKAT))
+      .sort(
+        (a, b) =>
+          new Date(b.waktuSelesai).getTime() - new Date(a.waktuSelesai).getTime()
+      );
+  }, [submissions]);
+
+  const filteredIsianSubmissions = useMemo(() => {
+    return allIsianSubmissions.filter((s) => {
+      if (filterSubject !== "ALL" && s.mataPelajaran !== filterSubject) return false;
+      if (filterClass !== "ALL" && normalizeKelas(s.kelas) !== filterClass) return false;
+      const isRem = isRemedialSubmission(s);
+      if (filterJenis === "utama" && isRem) return false;
+      if (filterJenis === "remidial" && !isRem) return false;
+      const reviewed = isIsianReviewedByTeacher(s);
+      if (filterIsianStatus === "belum" && reviewed) return false;
+      if (filterIsianStatus === "sudah" && !reviewed) return false;
+      return true;
+    });
+  }, [allIsianSubmissions, filterSubject, filterClass, filterJenis, filterIsianStatus]);
+
+  const pendingIsianCount = useMemo(
+    () => allIsianSubmissions.filter((s) => !isIsianReviewedByTeacher(s)).length,
+    [allIsianSubmissions]
+  );
+
   const remedialStats = useMemo(() => {
     let tuntas = 0;
     let perlu = 0;
@@ -196,10 +246,74 @@ export function SubmissionReviewTab({
     };
   }, [allFinalSummaries]);
 
-  const openInspect = (sub: StudentSubmission) => {
+  const openInspect = (
+    sub: StudentSubmission,
+    focus: "all" | "isian" | "uraian" = "all"
+  ) => {
     setActiveSub(sub);
+    setModalTypeFilter(focus);
     setDraftDetails(structuredClone(sub.detailJawaban));
     setAiStatusMsg("");
+  };
+
+  const requestDeleteSubmission = (sub: StudentSubmission) => {
+    const isRem = isRemedialSubmission(sub);
+    const matchedSummary = allFinalSummaries.find(
+      (item) =>
+        item.mataPelajaran === sub.mataPelajaran &&
+        normalizeKelas(item.kelas) === normalizeKelas(sub.kelas) &&
+        (item.studentId === sub.studentId ||
+          item.namaSiswa.trim().toLowerCase() === sub.namaSiswa.trim().toLowerCase())
+    );
+    setConfirmDelete({
+      ids: [sub.id],
+      isRemedial: isRem,
+      namaSiswa: sub.namaSiswa,
+      mataPelajaran: sub.mataPelajaran,
+      kelas: normalizeKelas(sub.kelas),
+      nilaiAwalBeforeRemedial: matchedSummary?.nilaiAwal ?? null,
+      kktp: sub.kktp,
+    });
+  };
+
+  const requestDeleteRemedialForSummary = (
+    item: (typeof allFinalSummaries)[number]
+  ) => {
+    const matchingRemedialIds = submissions
+      .filter(
+        (s) =>
+          isRemedialSubmission(s) &&
+          s.mataPelajaran === item.mataPelajaran &&
+          normalizeKelas(s.kelas) === normalizeKelas(item.kelas) &&
+          (s.studentId === item.studentId ||
+            s.namaSiswa.trim().toLowerCase() === item.namaSiswa.trim().toLowerCase())
+      )
+      .map((s) => s.id);
+
+    if (matchingRemedialIds.length === 0 && item.latestRemedialSubmission) {
+      matchingRemedialIds.push(item.latestRemedialSubmission.id);
+    }
+    if (matchingRemedialIds.length === 0) return;
+
+    setConfirmDelete({
+      ids: matchingRemedialIds,
+      isRemedial: true,
+      namaSiswa: item.namaSiswa,
+      mataPelajaran: item.mataPelajaran,
+      kelas: normalizeKelas(item.kelas),
+      nilaiAwalBeforeRemedial: item.nilaiAwal,
+      kktp: item.kktp,
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    if (!confirmDelete) return;
+    const idsToRemove = confirmDelete.ids;
+    idsToRemove.forEach((id) => onDeleteSubmission(id));
+    if (activeSub && idsToRemove.includes(activeSub.id)) {
+      setActiveSub(null);
+    }
+    setConfirmDelete(null);
   };
 
   const handleScoreChange = (questionId: string, val: number, max: number) => {
@@ -571,6 +685,23 @@ export function SubmissionReviewTab({
           </button>
           <button
             type="button"
+            onClick={() => setSubView("isian")}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              subView === "isian"
+                ? "bg-sky-600 text-white shadow-sm"
+                : "text-emerald-900/75 dark:text-emerald-100/75 hover:text-emerald-950 dark:hover:text-white"
+            }`}
+          >
+            <PenLine size={13} />
+            <span>Koreksi Jawaban Isian ({allIsianSubmissions.length})</span>
+            {pendingIsianCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded bg-white/25 text-[10px] font-mono-tabular font-bold">
+                {pendingIsianCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => setSubView("remidial")}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               subView === "remidial"
@@ -629,7 +760,7 @@ export function SubmissionReviewTab({
             ))}
           </select>
 
-          {subView === "daftar" && (
+          {(subView === "daftar" || subView === "isian") && (
             <select
               value={filterJenis}
               onChange={(e) =>
@@ -643,7 +774,21 @@ export function SubmissionReviewTab({
             </select>
           )}
 
-          {subView !== "remidial" && (
+          {subView === "isian" && (
+            <select
+              value={filterIsianStatus}
+              onChange={(e) =>
+                setFilterIsianStatus(e.target.value as "ALL" | "belum" | "sudah")
+              }
+              className="px-3 py-2 rounded-xl bg-white/80 dark:bg-emerald-950/60 border border-emerald-600/20 text-xs sm:text-sm text-emerald-950 dark:text-emerald-50"
+            >
+              <option value="ALL">Semua Status Koreksi</option>
+              <option value="belum">Belum Dikoreksi Guru</option>
+              <option value="sudah">Sudah Dikoreksi Guru</option>
+            </select>
+          )}
+
+          {(subView === "daftar" || subView === "rekap_final") && (
             <select
               value={filterStatusRemidial}
               onChange={(e) =>
@@ -843,11 +988,18 @@ export function SubmissionReviewTab({
                             </button>
                             <button
                               type="button"
-                              onClick={() => onDeleteSubmission(sub.id)}
-                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-500/10 cursor-pointer"
-                              title="Hapus Data Pengumpulan"
+                              onClick={() => requestDeleteSubmission(sub)}
+                              className={`inline-flex items-center gap-1 p-1.5 rounded-lg text-red-600 hover:bg-red-500/10 cursor-pointer ${
+                                isRem ? "px-2 text-xs font-semibold" : ""
+                              }`}
+                              title={
+                                isRem
+                                  ? "Hapus Riwayat Remidial (Nilai Final kembali ke nilai sebelum remidial)"
+                                  : "Hapus Data Pengumpulan"
+                              }
                             >
                               <Trash2 size={14} />
+                              {isRem && <span>Hapus Remidial</span>}
                             </button>
                           </div>
                         </td>
@@ -859,6 +1011,171 @@ export function SubmissionReviewTab({
             </div>
           </div>
         ))}
+
+      {/* VIEW 1B: MENU KOREKSI JAWABAN ISIAN SINGKAT */}
+      {subView === "isian" && (
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-emerald-950 dark:text-emerald-50">
+              Menu Koreksi Jawaban Isian Singkat
+            </h3>
+            <p className="text-xs text-emerald-800/75 dark:text-emerald-200/75">
+              Periksa jawaban isian singkat siswa (misalnya variasi ejaan, satuan, atau sinonim yang valid), sesuaikan skor per butir, dan sahkan Nilai Final agar langsung tampil di akun siswa.
+            </p>
+          </div>
+
+          {filteredIsianSubmissions.length === 0 ? (
+            <div className="liquid-glass rounded-2xl p-10 text-center space-y-2">
+              <p className="text-sm font-semibold text-emerald-950 dark:text-emerald-50">
+                Belum ada pengumpulan ujian dengan soal Isian Singkat pada filter ini.
+              </p>
+            </div>
+          ) : (
+            <div className="liquid-glass rounded-2xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-emerald-500/15 text-xs text-emerald-800/75 dark:text-emerald-200/75">
+                      <th className="py-3.5 px-4 font-semibold">Siswa &amp; Mapel</th>
+                      <th className="py-3.5 px-4 font-semibold">
+                        Ringkasan Jawaban Isian Singkat
+                      </th>
+                      <th className="py-3.5 px-4 font-semibold text-right">
+                        Nilai Final
+                      </th>
+                      <th className="py-3.5 px-4 font-semibold">Status Koreksi</th>
+                      <th className="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-emerald-500/10">
+                    {filteredIsianSubmissions.map((sub) => {
+                      const isRem = isRemedialSubmission(sub);
+                      const remInfo = submissionStatusMap.get(sub.id);
+                      const isianItems = sub.detailJawaban.filter(
+                        (d) => d.tipeSoal === TipeSoal.ISIAN_SINGKAT
+                      );
+                      const reviewed = isIsianReviewedByTeacher(sub);
+                      const isianPts = isianItems.reduce((a, b) => a + b.skorDiperoleh, 0);
+                      const isianMax = isianItems.reduce((a, b) => a + b.bobotMaksimal, 0);
+
+                      return (
+                        <tr key={sub.id} className="hover:bg-emerald-500/5 transition-colors">
+                          <td className="py-3.5 px-4 align-top">
+                            <div className="font-semibold text-emerald-950 dark:text-emerald-50">
+                              {sub.namaSiswa}
+                            </div>
+                            <div className="text-xs text-emerald-800/70 dark:text-emerald-200/70 font-mono-tabular">
+                              {sub.kelas} · Absen {sub.noAbsen}
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                              <span className="font-medium text-emerald-950 dark:text-emerald-100">
+                                {sub.mataPelajaran}
+                              </span>
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                  isRem
+                                    ? "bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                                    : "bg-sky-500/15 text-sky-800 dark:text-sky-200"
+                                }`}
+                              >
+                                {isRem ? "Remidial 5 Soal" : `Ujian #${sub.attemptNumber || 1}`}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-emerald-800/60 dark:text-emerald-200/60 mt-0.5 font-mono-tabular">
+                              {isianItems.length} Soal Isian · Poin Isian: {isianPts}/{isianMax}
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-4 max-w-md align-top">
+                            <div className="space-y-1.5">
+                              {isianItems.slice(0, 3).map((d, i) => {
+                                const q = allQuestionPool.find((item) => item.id === d.questionId);
+                                const kunci = q
+                                  ? Array.isArray(q.kunciJawaban)
+                                    ? q.kunciJawaban.join(" | ")
+                                    : q.kunciJawaban
+                                  : "-";
+                                const ansText = Array.isArray(d.jawabanSiswa)
+                                  ? d.jawabanSiswa.join(", ")
+                                  : d.jawabanSiswa;
+                                return (
+                                  <div
+                                    key={d.questionId}
+                                    className="rounded-lg bg-emerald-950/4 dark:bg-emerald-900/30 border border-emerald-500/15 px-2.5 py-1.5 text-xs"
+                                  >
+                                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                                      <span className="font-bold font-mono-tabular text-emerald-800 dark:text-emerald-200">
+                                        Isian #{i + 1} ({d.kodeTP})
+                                      </span>
+                                      <span className="font-mono-tabular font-bold text-emerald-700 dark:text-emerald-300">
+                                        {d.skorDiperoleh}/{d.bobotMaksimal} Poin
+                                        {d.dinilaiOleh === "guru" ? " · Guru" : ""}
+                                      </span>
+                                    </div>
+                                    <div className="mt-0.5 text-emerald-950 dark:text-emerald-50 whitespace-pre-wrap break-words">
+                                      <span className="opacity-70">Jawab: </span>
+                                      <span className="font-medium">
+                                        {ansText?.trim() ? ansText : "(Kosong)"}
+                                      </span>
+                                    </div>
+                                    <div className="text-[11px] text-emerald-800/70 dark:text-emerald-200/70 truncate">
+                                      Kunci: {kunci}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                              {isianItems.length > 3 && (
+                                <div className="text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+                                  +{isianItems.length - 3} jawaban isian lainnya (klik Koreksi Isian)
+                                </div>
+                              )}
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-4 text-right font-mono-tabular whitespace-nowrap align-top">
+                            <div className="text-lg font-extrabold text-emerald-700 dark:text-emerald-300">
+                              {remInfo?.nilaiFinal ?? sub.skorAkhir}
+                            </div>
+                            <div className="text-[11px] text-emerald-800/65 dark:text-emerald-200/65">
+                              KKM {sub.kktp}
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-4 text-xs align-top space-y-1">
+                            {reviewed ? (
+                              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">
+                                <UserCheck size={14} />
+                                Sudah Dikoreksi Guru
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 font-semibold text-sky-700 dark:text-sky-300">
+                                <PenLine size={13} />
+                                Otomatis Sistem (Siap Koreksi)
+                              </span>
+                            )}
+                            <div>{remInfo && renderStatusPill(remInfo.status, sub.kktp)}</div>
+                          </td>
+
+                          <td className="py-3.5 px-4 text-right align-top">
+                            <button
+                              type="button"
+                              onClick={() => openInspect(sub, "isian")}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer"
+                            >
+                              <PenLine size={13} />
+                              <span>Koreksi Isian</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* VIEW 2: REMIDIAL (5 SOAL) & DAFTAR SISWA PERLU REMIDIAL */}
       {subView === "remidial" && (
@@ -946,14 +1263,25 @@ export function SubmissionReviewTab({
                               )}
                             </td>
                             <td className="py-3 px-4 text-right">
-                              <button
-                                type="button"
-                                onClick={() => openInspect(sub)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
-                              >
-                                <Eye size={13} />
-                                <span>Koreksi 5 Soal</span>
-                              </button>
+                              <div className="inline-flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => openInspect(sub)}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+                                >
+                                  <Eye size={13} />
+                                  <span>Koreksi 5 Soal</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => requestDeleteSubmission(sub)}
+                                  title="Hapus riwayat remidial (Nilai Final kembali ke nilai sebelum remidial)"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 text-xs font-semibold cursor-pointer"
+                                >
+                                  <Trash2 size={13} />
+                                  <span>Hapus Remidial</span>
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -1185,18 +1513,31 @@ export function SubmissionReviewTab({
                           {renderStatusPill(item.statusRemidial, item.kktp)}
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          {targetInspectSub && (
-                            <button
-                              type="button"
-                              onClick={() => openInspect(targetInspectSub)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
-                            >
-                              <Eye size={13} />
-                              <span>
-                                {item.latestRemedialSubmission ? "Koreksi" : "Lihat"}
-                              </span>
-                            </button>
-                          )}
+                          <div className="inline-flex items-center gap-2">
+                            {targetInspectSub && (
+                              <button
+                                type="button"
+                                onClick={() => openInspect(targetInspectSub)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+                              >
+                                <Eye size={13} />
+                                <span>
+                                  {item.latestRemedialSubmission ? "Koreksi" : "Lihat"}
+                                </span>
+                              </button>
+                            )}
+                            {item.latestRemedialSubmission && (
+                              <button
+                                type="button"
+                                onClick={() => requestDeleteRemedialForSummary(item)}
+                                title="Hapus riwayat remidial (Nilai Final kembali ke nilai awal)"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:text-red-300 text-xs font-semibold cursor-pointer"
+                              >
+                                <Trash2 size={13} />
+                                <span>Hapus Remidial</span>
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -1391,10 +1732,77 @@ export function SubmissionReviewTab({
                   )}
 
                   <div className="space-y-4">
+                    {(() => {
+                      const isianCount = draftDetails.filter(
+                        (item) => item.tipeSoal === TipeSoal.ISIAN_SINGKAT
+                      ).length;
+                      const uraianCount = draftDetails.filter(
+                        (item) => item.tipeSoal === TipeSoal.URAIAN
+                      ).length;
+                      if (isianCount === 0 && uraianCount === 0) return null;
+                      return (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-950/5 dark:bg-emerald-950/45 border border-emerald-500/15 px-3.5 py-2.5">
+                          <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-100">
+                            Filter Soal di Modal Koreksi:
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setModalTypeFilter("all")}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                                modalTypeFilter === "all"
+                                  ? "bg-emerald-600 text-white"
+                                  : "bg-white/70 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-100"
+                              }`}
+                            >
+                              Semua Soal ({draftDetails.length})
+                            </button>
+                            {isianCount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setModalTypeFilter("isian")}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                                  modalTypeFilter === "isian"
+                                    ? "bg-sky-600 text-white"
+                                    : "bg-white/70 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-100"
+                                }`}
+                              >
+                                Jawaban Isian ({isianCount})
+                              </button>
+                            )}
+                            {uraianCount > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setModalTypeFilter("uraian")}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                                  modalTypeFilter === "uraian"
+                                    ? "bg-emerald-600 text-white"
+                                    : "bg-white/70 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-100"
+                                }`}
+                              >
+                                Soal Uraian ({uraianCount})
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
                     {draftDetails.map((d, idx) => {
+                      if (
+                        modalTypeFilter === "isian" &&
+                        d.tipeSoal !== TipeSoal.ISIAN_SINGKAT
+                      ) {
+                        return null;
+                      }
+                      if (modalTypeFilter === "uraian" && d.tipeSoal !== TipeSoal.URAIAN) {
+                        return null;
+                      }
                       const q = allQuestionPool.find((item) => item.id === d.questionId);
                       const isEssay = d.tipeSoal === TipeSoal.URAIAN;
-                      const canGradeThisQuestion = isRemReview || isEssay;
+                      const isShortAnswer = d.tipeSoal === TipeSoal.ISIAN_SINGKAT;
+                      const canGradeThisQuestion = isRemReview || isEssay || isShortAnswer;
+                      const halfPoint = Math.round((d.bobotMaksimal / 2) * 10) / 10;
 
                       return (
                         <div
@@ -1406,9 +1814,16 @@ export function SubmissionReviewTab({
                               Soal #{idx + 1} · {d.kodeTP} ·{" "}
                               {getTipeSoalLabel(d.tipeSoal)}
                             </span>
-                            <span className="font-mono-tabular font-bold text-emerald-700 dark:text-emerald-300">
-                              Skor: {d.skorDiperoleh} / {d.bobotMaksimal}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              {d.dinilaiOleh === "guru" && (
+                                <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                                  Dikoreksi Guru
+                                </span>
+                              )}
+                              <span className="font-mono-tabular font-bold text-emerald-700 dark:text-emerald-300">
+                                Skor: {d.skorDiperoleh} / {d.bobotMaksimal}
+                              </span>
+                            </div>
                           </div>
 
                           {q && (
@@ -1460,6 +1875,49 @@ export function SubmissionReviewTab({
                                   </span>
                                 </div>
                               )}
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[11px] font-semibold text-emerald-800/75 dark:text-emerald-200/75 mr-1">
+                                  Koreksi Cepat:
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleScoreChange(
+                                      d.questionId,
+                                      d.bobotMaksimal,
+                                      d.bobotMaksimal
+                                    )
+                                  }
+                                  className="px-2.5 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 dark:text-emerald-200 text-[11px] font-bold cursor-pointer"
+                                >
+                                  Benar ({d.bobotMaksimal})
+                                </button>
+                                {d.bobotMaksimal > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleScoreChange(
+                                        d.questionId,
+                                        halfPoint,
+                                        d.bobotMaksimal
+                                      )
+                                    }
+                                    className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-200 text-[11px] font-bold cursor-pointer"
+                                  >
+                                    Sebagian ({halfPoint})
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleScoreChange(d.questionId, 0, d.bobotMaksimal)
+                                  }
+                                  className="px-2.5 py-1 rounded-lg bg-red-500/12 hover:bg-red-500/22 text-red-700 dark:text-red-300 text-[11px] font-bold cursor-pointer"
+                                >
+                                  Salah (0)
+                                </button>
+                              </div>
 
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
                                 <div>
@@ -1521,7 +1979,17 @@ export function SubmissionReviewTab({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {isRemReview && (
+                        <button
+                          type="button"
+                          onClick={() => requestDeleteSubmission(activeSub)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500/12 hover:bg-red-500/20 text-red-700 dark:text-red-300 text-xs sm:text-sm font-semibold cursor-pointer"
+                        >
+                          <Trash2 size={14} />
+                          <span>Hapus Riwayat Remidial</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setActiveSub(null)}
@@ -1543,6 +2011,87 @@ export function SubmissionReviewTab({
                 </>
               );
             })()}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Hapus Riwayat Remidial / Pengumpulan */}
+      {confirmDelete && (
+        <div className="fixed inset-0 z-[60] bg-emerald-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="liquid-glass-strong rounded-2xl max-w-md w-full p-6 space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-2.5 text-red-700 dark:text-red-300">
+                <Trash2 size={20} className="shrink-0" />
+                <h3 className="text-base font-bold text-emerald-950 dark:text-emerald-50">
+                  {confirmDelete.isRemedial
+                    ? "Hapus Riwayat Remidial?"
+                    : "Hapus Data Pengumpulan Ujian?"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(null)}
+                className="p-1.5 rounded-lg hover:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {confirmDelete.isRemedial ? (
+              <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-4 text-xs text-emerald-950 dark:text-emerald-100 leading-relaxed space-y-2">
+                <p>
+                  Anda akan menghapus riwayat asesmen remidial milik{" "}
+                  <strong>{confirmDelete.namaSiswa}</strong> ({confirmDelete.kelas}) pada mata
+                  pelajaran <strong>{confirmDelete.mataPelajaran}</strong>.
+                </p>
+                <p>
+                  Setelah dihapus, <strong>Nilai Final siswa akan otomatis kembali ke nilai sebelum remidial</strong>{" "}
+                  (
+                  <strong className="font-mono-tabular">
+                    {confirmDelete.nilaiAwalBeforeRemedial !== null &&
+                    confirmDelete.nilaiAwalBeforeRemedial !== undefined
+                      ? `${confirmDelete.nilaiAwalBeforeRemedial}/100`
+                      : "Belum Ada Nilai Utama"}
+                  </strong>
+                  ) dan status remidialnya kembali menjadi{" "}
+                  <strong>
+                    {confirmDelete.nilaiAwalBeforeRemedial !== null &&
+                    confirmDelete.nilaiAwalBeforeRemedial !== undefined &&
+                    confirmDelete.nilaiAwalBeforeRemedial >= confirmDelete.kktp
+                      ? "Tuntas"
+                      : "Perlu Remidial"}
+                  </strong>
+                  .
+                </p>
+              </div>
+            ) : (
+              <p className="text-xs text-emerald-900 dark:text-emerald-100 leading-relaxed">
+                Yakin ingin menghapus data pengumpulan ujian milik{" "}
+                <strong>{confirmDelete.namaSiswa}</strong> pada mata pelajaran{" "}
+                <strong>{confirmDelete.mataPelajaran}</strong>? Tindakan ini tidak dapat
+                dibatalkan.
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(null)}
+                className="px-4 py-2 rounded-xl liquid-glass text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-100 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Trash2 size={14} />
+                <span>
+                  {confirmDelete.isRemedial ? "Ya, Hapus Riwayat Remidial" : "Ya, Hapus Data"}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       )}
